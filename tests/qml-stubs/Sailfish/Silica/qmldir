@@ -1,0 +1,13 @@
+module Sailfish.Silica
+ApplicationWindow 1.0 ApplicationWindow.qml
+Page 1.0 Page.qml
+PageHeader 1.0 PageHeader.qml
+Label 1.0 Label.qml
+Button 1.0 Button.qml
+CoverBackground 1.0 CoverBackground.qml
+CoverActionList 1.0 CoverActionList.qml
+CoverAction 1.0 CoverAction.qml
+TextField 1.0 TextField.qml
+SilicaListView 1.0 SilicaListView.qml
+BackgroundItem 1.0 BackgroundItem.qml
+VerticalScrollDecorator 1.0 VerticalScrollDecorator.qml

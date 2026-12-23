@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=ru.arpolend.KvadraToys
+Exec=/usr/bin/ru.arpolend.KvadraToys
+Name=KvadraToys
+Name[ru]=KvadraToys
+
+[X-Application]
+Permissions=ScreenCapture;Pictures;Sensors;Documents;Downloads;Internet;
+OrganizationName=ru.arpolend
+ApplicationName=KvadraToys
+
+[X-Aurora-Application]
+IconMode=Crop
+Orientation=All
