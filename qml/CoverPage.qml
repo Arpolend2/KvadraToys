@@ -17,7 +17,10 @@ CoverBackground {
             font.pixelSize: Math.round(Theme.fontSizeSmall * 0.9)
             wrapMode: Text.Wrap
             text: inputGuard.portrait ? "Портретный режим: блокировка ввода"
-                                      : "Q+W+E+R — переключить блокировку"
+                 : inputGuard.locked && !inputGuard.deviceLocked
+                   ? "Блокировка включена; устройство недоступно"
+                 : inputGuard.locked ? "Клавиатура и тачпад заблокированы"
+                 : "Q+W+E+R — переключить блокировку"
         }
 
     }

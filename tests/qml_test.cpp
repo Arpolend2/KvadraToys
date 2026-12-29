@@ -124,6 +124,7 @@ int main(int argc, char **argv)
 
     QQmlPropertyMap inputGuard;
     inputGuard.insert(QStringLiteral("locked"), false);
+    inputGuard.insert(QStringLiteral("deviceLocked"), false);
     inputGuard.insert(QStringLiteral("toggle"), false);
     inputGuard.insert(QStringLiteral("error"), QString());
     inputGuard.insert(QStringLiteral("shortcutError"), QString());
@@ -186,6 +187,7 @@ int main(int argc, char **argv)
     view.rootObject()->setWidth(360);
     app.processEvents();
     inputGuard.insert(QStringLiteral("locked"), true);
+    inputGuard.insert(QStringLiteral("deviceLocked"), false);
     app.processEvents();
     assert(grid->opacity() < 1.0);
 
@@ -220,6 +222,7 @@ int main(int argc, char **argv)
     const QString disabledIcon = coverToggle->property("iconSource").toUrl().toLocalFile();
     assert(disabledIcon.contains(QLatin1String("input-disabled-")));
     assert(validSvg(disabledIcon));
+    assert(coverActions->property("enabled").toBool());
     assert(QMetaObject::invokeMethod(coverToggle, "triggered"));
     assert(toggles == 2 && !inputGuard.value(QStringLiteral("toggle")).toBool());
     inputGuard.insert(QStringLiteral("error"), QStringLiteral("test error"));

@@ -26,8 +26,19 @@ int main()
     assert(lock.toggleManual() && !lock.shouldLock());
 
     lock.observe(QOrientationReading::TopUp);
-    lock.clearManual();
     assert(lock.shouldLock());
     lock.observe(QOrientationReading::LeftUp);
     assert(!lock.shouldLock());
+
+    lock.setManual(true);
+    assert(lock.manual() && lock.shouldLock());
+    lock.observe(QOrientationReading::FaceUp);
+    assert(lock.manual() && lock.shouldLock());
+    lock.setManual(false);
+    assert(!lock.manual() && !lock.shouldLock());
+
+    OrientationLock restored;
+    restored.setManual(true);
+    restored.observe(QOrientationReading::RightUp);
+    assert(restored.manual() && restored.shouldLock());
 }

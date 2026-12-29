@@ -17,6 +17,7 @@
 #include <QTimer>
 #include <QDebug>
 #include <QStandardPaths>
+#include <QSettings>
 #include <functional>
 
 int main(int argc, char **argv)
@@ -28,8 +29,12 @@ int main(int argc, char **argv)
 
     LinuxInput backend;
     InputGrabber grabber(backend);
+    QSettings settings;
+    OrientationLock orientationLock;
+    orientationLock.setManual(settings.value(QStringLiteral("keyboard/manualLock"), false).toBool());
     QQmlPropertyMap inputGuard;
-    inputGuard.insert(QStringLiteral("locked"), false);
+    inputGuard.insert(QStringLiteral("locked"), orientationLock.shouldLock());
+    inputGuard.insert(QStringLiteral("deviceLocked"), grabber.locked());
     inputGuard.insert(QStringLiteral("toggle"), false);
     inputGuard.insert(QStringLiteral("error"), QString());
     inputGuard.insert(QStringLiteral("shortcutError"), QString());
@@ -70,20 +75,24 @@ int main(int argc, char **argv)
         shortcut.start(error);
         setShortcutError(error);
     };
-    OrientationLock orientationLock;
     const auto reconcile = [&]() {
-        if (orientationLock.shouldLock() == grabber.locked())
+        const bool shouldLock = orientationLock.shouldLock();
+        inputGuard.insert(QStringLiteral("locked"), shouldLock);
+        inputGuard.insert(QStringLiteral("deviceLocked"), grabber.locked());
+        if (shouldLock == grabber.locked()) {
+            if (!shouldLock && !shortcut.running())
+                startShortcut();
             return;
+        }
         shortcut.stop();
         std::string error;
-        if (orientationLock.shouldLock()) {
+        if (shouldLock) {
             grabber.lock(error);
-            if (!grabber.locked() && !orientationLock.portrait())
-                orientationLock.clearManual();
         } else {
             grabber.unlock();
         }
-        inputGuard.insert(QStringLiteral("locked"), grabber.locked());
+        inputGuard.insert(QStringLiteral("locked"), orientationLock.shouldLock());
+        inputGuard.insert(QStringLiteral("deviceLocked"), grabber.locked());
         const QString message = QString::fromUtf8(error.c_str());
         if (!message.isEmpty() && inputGuard.value(QStringLiteral("error")).toString() != message)
             qWarning() << message;
@@ -95,6 +104,10 @@ int main(int argc, char **argv)
             startShortcut();
             return;
         }
+        settings.setValue(QStringLiteral("keyboard/manualLock"), orientationLock.manual());
+        settings.sync();
+        if (settings.status() != QSettings::NoError)
+            qWarning() << "Не удалось сохранить состояние блокировки клавиатуры:" << settings.status();
         reconcile();
     };
     shortcut.setTriggered(toggle);
@@ -137,13 +150,13 @@ int main(int argc, char **argv)
     QObject::connect(&monitor, &QTimer::timeout, app.data(), [&]() {
         if (grabber.locked() && !grabber.checkConnected()) {
             shortcut.stop();
-            orientationLock.clearManual();
-            inputGuard.insert(QStringLiteral("locked"), false);
+            inputGuard.insert(QStringLiteral("locked"), orientationLock.shouldLock());
+            inputGuard.insert(QStringLiteral("deviceLocked"), false);
             inputGuard.insert(QStringLiteral("error"),
-                              QString::fromUtf8("Устройство отключено; блокировка снята."));
-            qWarning() << "Устройство отключено; блокировка снята.";
+                              QString::fromUtf8("Устройство отключено; состояние блокировки сохранено."));
+            qWarning() << "Устройство отключено; состояние блокировки сохранено.";
         }
-        if (orientationLock.portrait() && !grabber.locked())
+        if (orientationLock.shouldLock() && !grabber.locked())
             reconcile();
         if (!shortcut.running())
             startShortcut();

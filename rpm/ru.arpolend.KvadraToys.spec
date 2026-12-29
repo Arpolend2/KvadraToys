@@ -1,6 +1,6 @@
 Name:       ru.arpolend.KvadraToys
 Summary:    KvadraToys tablet keyboard utilities
-Version:    1.0.0
+Version:    1.0.1
 Release:    1
 License:    WTFPL
 Source0:    %{name}-%{version}.tar.bz2

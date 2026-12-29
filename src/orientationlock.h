@@ -30,7 +30,8 @@ public:
         return true;
     }
 
-    void clearManual() { manual_ = false; }
+    void setManual(bool enabled) { manual_ = enabled; }
+    bool manual() const { return manual_; }
     bool known() const { return known_; }
     bool portrait() const { return portrait_; }
     bool shouldLock() const { return portrait_ || manual_; }
